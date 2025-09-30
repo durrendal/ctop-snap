@@ -1,0 +1,50 @@
+title: ctop
+name: container-top
+source-code:
+  - https://github.com/bcicen/ctop
+issues:
+  - https://github.com/durrendal/ctop-snap
+contact:
+  - durrendal@lambdacreate.com
+base: core24
+version: '0.7.7'
+summary: Top-like interface for container metrics
+description: |
+  ctop provides a concise and condensed overview of real-time metrics for 
+  multiple containers. It has built-in support for Docker and runC.
+  
+  Features:
+  - Real-time container metrics (CPU, memory, network, block I/O)
+  - Interactive terminal UI similar to top/htop
+  - Container management (start, stop, remove)
+  - Log viewing and inspection
+  - Sorting and filtering capabilities
+  - Works with Docker and runC containers
+
+grade: stable
+confinement: strict
+
+apps:
+  ctop:
+    command: bin/ctop
+    plugs:
+      - docker
+      - network
+      - home
+
+plugs:
+  docker:
+    interface: docker
+
+parts:
+  ctop:
+    plugin: go
+    source: https://github.com/bcicen/ctop.git
+    source-tag: v0.7.7
+    build-snaps:
+      - go/latest/stable
+    override-build: |
+      go mod download
+      go build -o $SNAPCRAFT_PART_INSTALL/bin/ctop \
+        -ldflags "-X main.version=$SNAPCRAFT_PROJECT_VERSION -X main.build=snap" \
+        .
